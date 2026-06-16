@@ -1,7 +1,7 @@
 // src/api.js
 import axios from 'axios';
 
-const baseURL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000';
+const baseURL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000/api';
 
 // 1. Setup baseURL ke backend Laravel
 const api = axios.create({
@@ -10,7 +10,7 @@ const api = axios.create({
         'Content-Type': 'application/json',
         Accept: 'application/json',
     },
-    withCredentials: true, // Jika backend menggunakan cookie untuk auth
+    // withCredentials: true, 
 });
 
 // 2. Otomatis kirim token di setiap request

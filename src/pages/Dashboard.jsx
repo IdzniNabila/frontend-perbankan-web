@@ -1,28 +1,32 @@
+import api from '../api';
 // eslint-disable-next-line no-unused-vars
 import React, { useEffect, useState } from 'react';
-import axios from 'axios';
 import { Link } from 'react-router-dom';
 
 export default function Dashboard() {
+    // eslint-disable-next-line no-unused-vars
     const [accountInfo, setAccountInfo] = useState(null);
+    // eslint-disable-next-line no-unused-vars
     const [summaryStats, setSummaryStats] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
+    // eslint-disable-next-line no-unused-vars
+    const [item, setItem] = useState([]);
 
     useEffect(() => {
         const fetchDashboardData = async () => {
             try {
-                const config = { headers: { Authorization: `Bearer ${localStorage.getItem('auth_token')}` } };
-                const resAccount = await axios.get('http://127.0.0.1:8000/api/master/entitas/1', config);
-                const resStats = await axios.get('http://127.0.0.1:8000/api/statistik/ringkasan', config);
-                
-                setAccountInfo(resAccount.data.data);
-                setSummaryStats(resStats.data.data);
+                const restAccount = await api.get('/master/entitas/1');
+                setAccountInfo(restAccount.data.data);
+
+                const restStats = await api.get('/api/statistik/ringkasan');
+                setSummaryStats(restStats.data.data);
             } catch (error) {
-                console.error("Error fetching dashboard details:", error);
+                console.error('dahboard fetch error:', error);
             } finally {
                 setIsLoading(false);
             }
         };
+
         fetchDashboardData();
     }, []);
 

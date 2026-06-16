@@ -16,12 +16,14 @@ export default function Login() {
         setStatus({ isLoading: true, errorMessage: '' });
 
         try {
-            const response = await axios.post('http://127.0.0.1:8000/api/login', credentials);
+            const response = await axios.post('/api/login', credentials);
+            console.log('Login response:', response.data);
             if (response.data.status === 'Sukses') {
-                localStorage.setItem('auth_token', response.data.token);
+                localStorage.setItem('access_token', response.data.token);
                 navigate('/dashboard');
             }
         } catch (error) {
+            console.error('Login error:', error);
             let message = error.response?.data?.pesan || 'Server connection failed.';
             if (error.response?.status === 429) message = 'Too many requests. Please wait 1 minute.';
             setStatus({ isLoading: false, errorMessage: message });
