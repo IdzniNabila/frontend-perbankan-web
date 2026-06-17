@@ -1,30 +1,29 @@
 // src/api.js
 import axios from 'axios';
 
+// FIX: baseURL sudah include /api agar endpoint seperti /master/entitas langsung bisa dipanggil
 const baseURL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000/api';
 
-// 1. Setup baseURL ke backend Laravel
 const api = axios.create({
-    baseURL, 
+    baseURL,
     headers: {
         'Content-Type': 'application/json',
         Accept: 'application/json',
     },
-    // withCredentials: true, 
 });
 
-// 2. Otomatis kirim token di setiap request
+// FIX: Gunakan 'auth_token' sebagai key (konsisten dengan Login.jsx yang set 'auth_token')
 api.interceptors.request.use((config) => {
-    const token = localStorage.getItem('access_token');
+    const token = localStorage.getItem('auth_token');
     if (token) config.headers.Authorization = `Bearer ${token}`;
     return config;
 }, (error) => Promise.reject(error));
 
-// 3. Otomatis logout jika token tidak valid/expired (Error 401)
+// Otomatis logout jika 401
 api.interceptors.response.use((response) => response, (error) => {
     if (error.response?.status === 401) {
-        localStorage.removeItem('access_token');
-        window.location.href = '/'; 
+        localStorage.removeItem('auth_token');
+        window.location.href = '/login';
     }
     return Promise.reject(error);
 });

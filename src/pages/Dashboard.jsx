@@ -1,27 +1,25 @@
-import api from '../api';
 // eslint-disable-next-line no-unused-vars
 import React, { useEffect, useState } from 'react';
+import api from '../api';
 import { Link } from 'react-router-dom';
 
 export default function Dashboard() {
-    // eslint-disable-next-line no-unused-vars
-    const [accountInfo, setAccountInfo] = useState(null);
-    // eslint-disable-next-line no-unused-vars
+    const [accountInfo, setAccountInfo]   = useState(null);
     const [summaryStats, setSummaryStats] = useState([]);
-    const [isLoading, setIsLoading] = useState(true);
-    // eslint-disable-next-line no-unused-vars
-    const [item, setItem] = useState([]);
+    const [isLoading, setIsLoading]       = useState(true);
 
     useEffect(() => {
         const fetchDashboardData = async () => {
             try {
-                const restAccount = await api.get('/master/entitas/1');
-                setAccountInfo(restAccount.data.data);
+                // FIX: api sudah punya baseURL http://127.0.0.1:8000/api
+                // Jadi cukup panggil '/master/entitas/1' bukan '/api/master/entitas/1'
+                const resAccount = await api.get('/master/entitas/1');
+                const resStats   = await api.get('/statistik/ringkasan');
 
-                const restStats = await api.get('/api/statistik/ringkasan');
-                setSummaryStats(restStats.data.data);
+                setAccountInfo(resAccount.data.data);
+                setSummaryStats(resStats.data.data);
             } catch (error) {
-                console.error('dahboard fetch error:', error);
+                console.error('Dashboard fetch error:', error);
             } finally {
                 setIsLoading(false);
             }
@@ -31,7 +29,11 @@ export default function Dashboard() {
     }, []);
 
     const formatCurrency = (amount) => {
-        return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(amount);
+        return new Intl.NumberFormat('id-ID', {
+            style: 'currency',
+            currency: 'IDR',
+            maximumFractionDigits: 0
+        }).format(amount || 0);
     };
 
     const getCategoryTotal = (type) => {
@@ -39,7 +41,11 @@ export default function Dashboard() {
         return stat ? stat.total_perputaran_uang : 0;
     };
 
-    if (isLoading) return <div className="text-center mt-5"><span className="spinner-border text-primary"></span></div>;
+    if (isLoading) return (
+        <div className="text-center mt-5">
+            <span className="spinner-border text-primary"></span>
+        </div>
+    );
 
     return (
         <div>
@@ -50,89 +56,71 @@ export default function Dashboard() {
 
             <div className="row g-4 mb-4">
                 <div className="col-lg-6">
-                    <div className="card border-0 text-white shadow-sm p-4 h-100" style={{ background: 'linear-gradient(135deg, #0d6efd, #0dcaf0)', borderRadius: '15px' }}>
+                    <div
+                        className="card border-0 text-white shadow-sm p-4 h-100"
+                        style={{ background: 'linear-gradient(135deg, #0d6efd, #0dcaf0)', borderRadius: '15px' }}
+                    >
                         <div className="d-flex justify-content-between align-items-start mb-3">
                             <div>
                                 <small className="text-light opacity-75" style={{ fontSize: '11px' }}>ACCOUNT HOLDER NAME</small>
                                 <h5 className="fw-bold m-0">{accountInfo?.nama_entitas || 'N/A'}</h5>
                             </div>
-                            <i className="bi bi-sim fs-2 text-white-50"></i>
+                            <i className="bi bi-bank2 fs-2 text-white-50"></i>
                         </div>
-                        <div className="mb-4">
+                        <div className="mb-3">
                             <small className="text-light opacity-75" style={{ fontSize: '11px' }}>IDENTITY NUMBER</small>
-                            <h4 className="fw-bold" style={{ letterSpacing: '2px' }}>{accountInfo?.nomor_identitas || 'XXXX-XXXX-XXXX'}</h4>
+                            <h4 className="fw-bold" style={{ letterSpacing: '2px' }}>
+                                {accountInfo?.nomor_identitas || 'XXXX-XXXX'}
+                            </h4>
                         </div>
-                        <div className="d-flex justify-content-between align-items-end">
-                            <div>
-                                <small className="text-light opacity-75" style={{ fontSize: '11px' }}>ESTIMATED BALANCE</small>
-                                <h3 className="fw-bold m-0">Rp 5.750.000</h3>
-                            </div>
-                            <span className="badge bg-light text-primary fw-bold px-3 py-2 rounded-pill">{accountInfo?.kategori || 'User'}</span>
+                        <div>
+                            <small className="text-light opacity-75" style={{ fontSize: '11px' }}>CATEGORY</small>
+                            <p className="mb-0 fw-semibold">{accountInfo?.kategori || '-'}</p>
                         </div>
                     </div>
                 </div>
 
                 <div className="col-lg-6">
-                    <div className="row g-4 h-100">
-                        <div className="col-sm-6">
-                            <div className="card border-0 shadow-sm p-3 h-100 rounded-4">
-                                <div className="d-flex align-items-center gap-3 mb-3">
-                                    <div className="bg-success bg-opacity-10 text-success p-3 rounded-circle"><i className="bi bi-arrow-down-left fs-4"></i></div>
-                                    <div>
-                                        <small className="text-muted d-block" style={{ fontSize: '12px' }}>TOTAL IN (CREDIT)</small>
-                                        <h5 className="fw-bold text-success m-0">{formatCurrency(getCategoryTotal('KREDIT'))}</h5>
+                    <div className="row g-3">
+                        <div className="col-6">
+                            <div className="card border-0 shadow-sm p-3 h-100" style={{ borderRadius: '12px' }}>
+                                <div className="d-flex align-items-center gap-2 mb-2">
+                                    <div className="bg-success bg-opacity-10 p-2 rounded-3">
+                                        <i className="bi bi-arrow-down-circle text-success fs-5"></i>
                                     </div>
+                                    <small className="text-muted fw-bold" style={{ fontSize: '11px' }}>TOTAL KREDIT</small>
                                 </div>
-                                <small className="text-muted mt-auto pt-2 border-top">Accumulated incoming funds.</small>
+                                <h6 className="fw-bold text-success mb-0">{formatCurrency(getCategoryTotal('KREDIT'))}</h6>
                             </div>
                         </div>
-                        <div className="col-sm-6">
-                            <div className="card border-0 shadow-sm p-3 h-100 rounded-4">
-                                <div className="d-flex align-items-center gap-3 mb-3">
-                                    <div className="bg-danger bg-opacity-10 text-danger p-3 rounded-circle"><i className="bi bi-arrow-up-right fs-4"></i></div>
-                                    <div>
-                                        <small className="text-muted d-block" style={{ fontSize: '12px' }}>TOTAL OUT (DEBIT)</small>
-                                        <h5 className="fw-bold text-danger m-0">{formatCurrency(getCategoryTotal('DEBIT'))}</h5>
+                        <div className="col-6">
+                            <div className="card border-0 shadow-sm p-3 h-100" style={{ borderRadius: '12px' }}>
+                                <div className="d-flex align-items-center gap-2 mb-2">
+                                    <div className="bg-danger bg-opacity-10 p-2 rounded-3">
+                                        <i className="bi bi-arrow-up-circle text-danger fs-5"></i>
                                     </div>
+                                    <small className="text-muted fw-bold" style={{ fontSize: '11px' }}>TOTAL DEBIT</small>
                                 </div>
-                                <small className="text-muted mt-auto pt-2 border-top">Accumulated outgoing expenses.</small>
+                                <h6 className="fw-bold text-danger mb-0">{formatCurrency(getCategoryTotal('DEBIT'))}</h6>
+                            </div>
+                        </div>
+                        <div className="col-12">
+                            <div className="card border-0 shadow-sm p-3" style={{ borderRadius: '12px' }}>
+                                <p className="text-muted small mb-2">Quick Actions</p>
+                                <div className="d-flex gap-2">
+                                    <Link to="/transactions" className="btn btn-outline-primary btn-sm">
+                                        <i className="bi bi-receipt me-1"></i> Riwayat
+                                    </Link>
+                                    <Link to="/payments" className="btn btn-outline-danger btn-sm">
+                                        <i className="bi bi-credit-card me-1"></i> Bayar UKT
+                                    </Link>
+                                    <Link to="/scholarships" className="btn btn-outline-success btn-sm">
+                                        <i className="bi bi-cash-coin me-1"></i> Beasiswa
+                                    </Link>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
-            </div>
-
-            <h5 className="fw-bold mb-3 mt-5">Quick Actions</h5>
-            <div className="row g-3">
-                <div className="col-md-4">
-                    <Link to="/payments" className="text-decoration-none">
-                        <div className="card border-0 shadow-sm p-3 rounded-4">
-                            <div className="d-flex align-items-center gap-3">
-                                <div className="bg-primary bg-opacity-10 text-primary p-3 rounded-3"><i className="bi bi-receipt fs-4"></i></div>
-                                <div><strong className="text-dark d-block">Pay Tuition</strong><small className="text-muted">Direct balance deduction</small></div>
-                            </div>
-                        </div>
-                    </Link>
-                </div>
-                <div className="col-md-4">
-                    <Link to="/transactions" className="text-decoration-none">
-                        <div className="card border-0 shadow-sm p-3 rounded-4">
-                            <div className="d-flex align-items-center gap-3">
-                                <div className="bg-warning bg-opacity-10 text-warning p-3 rounded-3"><i className="bi bi-journals fs-4"></i></div>
-                                <div><strong className="text-dark d-block">Transactions</strong><small className="text-muted">View complete history</small></div>
-                            </div>
-                        </div>
-                    </Link>
-                </div>
-                <div className="col-md-4">
-                    <Link to="/scholarships" className="text-decoration-none">
-                        <div className="card border-0 shadow-sm p-3 rounded-4">
-                            <div className="d-flex align-items-center gap-3">
-                                <div className="bg-success bg-opacity-10 text-success p-3 rounded-3"><i className="bi bi-mortarboard fs-4"></i></div>
-                                <div><strong className="text-dark d-block">Claim Funds</strong><small className="text-muted">Scholarship disbursement</small></div>
-                            </div>
-                        </div>
-                    </Link>
                 </div>
             </div>
         </div>

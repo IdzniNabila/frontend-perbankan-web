@@ -16,16 +16,16 @@ export default function Login() {
         setStatus({ isLoading: true, errorMessage: '' });
 
         try {
+            // FIX: Gunakan /api/login agar melewati proxy Vite (bukan hardcode URL)
             const response = await axios.post('/api/login', credentials);
-            console.log('Login response:', response.data);
             if (response.data.status === 'Sukses') {
-                localStorage.setItem('access_token', response.data.token);
+                // FIX: Simpan dengan key 'auth_token' (konsisten dengan api.js dan komponen lain)
+                localStorage.setItem('auth_token', response.data.token);
                 navigate('/dashboard');
             }
         } catch (error) {
-            console.error('Login error:', error);
             let message = error.response?.data?.pesan || 'Server connection failed.';
-            if (error.response?.status === 429) message = 'Too many requests. Please wait 1 minute.';
+            if (error.response?.status === 429) message = 'Terlalu banyak percobaan. Tunggu 1 menit.';
             setStatus({ isLoading: false, errorMessage: message });
         }
     };
@@ -51,19 +51,45 @@ export default function Login() {
                     <div className="mb-3">
                         <label className="form-label text-secondary small fw-bold">Username</label>
                         <div className="input-group">
-                            <span className="input-group-text bg-light text-muted"><i className="bi bi-person"></i></span>
-                            <input type="text" name="username" className="form-control bg-light" required placeholder="Enter username" onChange={handleInputChange} />
+                            <span className="input-group-text bg-light text-muted">
+                                <i className="bi bi-person"></i>
+                            </span>
+                            <input
+                                type="text"
+                                name="username"
+                                className="form-control bg-light"
+                                required
+                                placeholder="Enter username"
+                                onChange={handleInputChange}
+                            />
                         </div>
                     </div>
                     <div className="mb-4">
                         <label className="form-label text-secondary small fw-bold">Password</label>
                         <div className="input-group">
-                            <span className="input-group-text bg-light text-muted"><i className="bi bi-lock"></i></span>
-                            <input type="password" name="password" className="form-control bg-light" required placeholder="Enter password" onChange={handleInputChange} />
+                            <span className="input-group-text bg-light text-muted">
+                                <i className="bi bi-lock"></i>
+                            </span>
+                            <input
+                                type="password"
+                                name="password"
+                                className="form-control bg-light"
+                                required
+                                placeholder="Enter password"
+                                onChange={handleInputChange}
+                            />
                         </div>
                     </div>
-                    <button type="submit" className="btn btn-primary w-100 fw-bold py-2 mb-2" disabled={status.isLoading}>
-                        {status.isLoading ? <span className="spinner-border spinner-border-sm"></span> : 'Sign In'}
+                    <button
+                        type="submit"
+                        className="btn btn-primary w-100 py-2 fw-bold"
+                        disabled={status.isLoading}
+                    >
+                        {status.isLoading
+                            ? <span className="spinner-border spinner-border-sm me-2"></span>
+                            : <i className="bi bi-box-arrow-in-right me-2"></i>
+                        }
+                        {status.isLoading ? 'Logging in...' : 'Login'}
                     </button>
                 </form>
             </div>

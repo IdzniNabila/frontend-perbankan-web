@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import axios from 'axios';
+import api from '../api';
 
 export default function Payments() {
     const [amount, setAmount] = useState('2500000');
@@ -10,17 +10,18 @@ export default function Payments() {
         setStatus({ isSubmitting: true, isSuccess: false });
 
         try {
-            const config = { headers: { Authorization: `Bearer ${localStorage.getItem('auth_token')}` } };
-            
-            await axios.post('http://127.0.0.1:8000/api/transaksi/buat', {
-                rekening_id: 1, 
-                jenis_transaksi_id: 2, 
-                jumlah: amount
-            }, config);
-            
+            // FIX: Gunakan api instance (token dikirim otomatis dari interceptor)
+            // FIX: Endpoint sesuai backend: /transaksi/buat
+            await api.post('/transaksi/buat', {
+                rekening_id:        1,
+                jenis_transaksi_id: 8,  // 8 = Pembayaran UKT (DEBIT)
+                jumlah:             parseInt(amount)
+            });
+
             setStatus({ isSubmitting: false, isSuccess: true });
         } catch (error) {
-            alert("Payment processing failed. Check server connection.");
+            const pesan = error.response?.data?.pesan || 'Payment processing failed. Check server connection.';
+            alert(pesan);
             setStatus({ isSubmitting: false, isSuccess: false });
         }
     };
@@ -54,11 +55,26 @@ export default function Payments() {
                         <label className="form-label text-muted small fw-bold">Amount to Pay (IDR)</label>
                         <div className="input-group">
                             <span className="input-group-text bg-light fw-bold">Rp</span>
-                            <input type="number" className="form-control fw-bold" required value={amount} onChange={(e) => setAmount(e.target.value)} />
+                            <input
+                                type="number"
+                                className="form-control fw-bold"
+                                required
+                                min="500"
+                                value={amount}
+                                onChange={(e) => setAmount(e.target.value)}
+                            />
                         </div>
                     </div>
-                    <button type="submit" className="btn btn-primary w-100 py-2 fw-bold" disabled={status.isSubmitting}>
-                        {status.isSubmitting ? <span className="spinner-border spinner-border-sm"></span> : <><i className="bi bi-shield-lock me-2"></i> Confirm Payment</>}
+                    <button
+                        type="submit"
+                        className="btn btn-danger w-100 py-2 fw-bold"
+                        disabled={status.isSubmitting}
+                    >
+                        {status.isSubmitting
+                            ? <span className="spinner-border spinner-border-sm me-2"></span>
+                            : <i className="bi bi-credit-card me-2"></i>
+                        }
+                        {status.isSubmitting ? 'Processing...' : 'Pay Now'}
                     </button>
                 </form>
             </div>

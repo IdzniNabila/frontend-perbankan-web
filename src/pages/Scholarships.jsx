@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import axios from 'axios';
+import api from '../api';
 
 export default function Scholarships() {
     const [amount, setAmount] = useState('1500000');
@@ -10,17 +10,18 @@ export default function Scholarships() {
         setStatus({ isSubmitting: true, isSuccess: false });
 
         try {
-            const config = { headers: { Authorization: `Bearer ${localStorage.getItem('auth_token')}` } };
-            
-            await axios.post('http://127.0.0.1:8000/api/transaksi/buat', {
-                rekening_id: 1, 
-                jenis_transaksi_id: 9, 
-                jumlah: amount
-            }, config);
-            
+            // FIX: Gunakan api instance (token otomatis dari interceptor)
+            // jenis_transaksi_id: 7 = Pencairan Dana Beasiswa (KREDIT)
+            await api.post('/transaksi/buat', {
+                rekening_id:        9,  // rekening Lembaga Beasiswa
+                jenis_transaksi_id: 7,
+                jumlah:             parseInt(amount)
+            });
+
             setStatus({ isSubmitting: false, isSuccess: true });
         } catch (error) {
-            alert("Failed to process claim. Check server connection.");
+            const pesan = error.response?.data?.pesan || 'Failed to process claim. Check server connection.';
+            alert(pesan);
             setStatus({ isSubmitting: false, isSuccess: false });
         }
     };
@@ -52,11 +53,25 @@ export default function Scholarships() {
                         <label className="form-label text-muted small fw-bold">Claimable Amount (IDR)</label>
                         <div className="input-group">
                             <span className="input-group-text bg-light fw-bold">Rp</span>
-                            <input type="number" className="form-control fw-bold bg-light" readOnly value={amount} />
+                            <input
+                                type="number"
+                                className="form-control fw-bold bg-light"
+                                min="500"
+                                value={amount}
+                                onChange={(e) => setAmount(e.target.value)}
+                            />
                         </div>
                     </div>
-                    <button type="submit" className="btn btn-success w-100 py-2 fw-bold" disabled={status.isSubmitting}>
-                        {status.isSubmitting ? <span className="spinner-border spinner-border-sm"></span> : <><i className="bi bi-cloud-arrow-down me-2"></i> Claim Funds</>}
+                    <button
+                        type="submit"
+                        className="btn btn-success w-100 py-2 fw-bold"
+                        disabled={status.isSubmitting}
+                    >
+                        {status.isSubmitting
+                            ? <span className="spinner-border spinner-border-sm me-2"></span>
+                            : <i className="bi bi-cloud-arrow-down me-2"></i>
+                        }
+                        {status.isSubmitting ? 'Processing...' : 'Claim Funds'}
                     </button>
                 </form>
             </div>
