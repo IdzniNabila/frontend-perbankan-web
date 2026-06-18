@@ -9,6 +9,7 @@ export default function Login() {
   const navigate = useNavigate();
   const { login, isAuthenticated } = useAuth();
 
+  // Redirect otomatis jika pengguna sudah memiliki token aktif
   useEffect(() => {
     if (isAuthenticated) {
       navigate('/dashboard');
@@ -27,14 +28,24 @@ export default function Login() {
     setLocalLoading(true);
 
     try {
-      const result = await login(credentials.username, credentials.password, 'Web Browser');
+      // Memanggil fungsi login dari useAuth (hanya butuh username & password)
+      const result = await login(credentials.username, credentials.password);
+      
       if (result.success) {
-        navigate('/dashboard');
+        Swal.fire({
+            icon: 'success',
+            title: 'Berhasil',
+            text: 'Autentikasi berhasil, mengalihkan...',
+            timer: 1500,
+            showConfirmButton: false
+        }).then(() => {
+            navigate('/dashboard');
+        });
       } else {
-        Swal.fire('Login Failed', result.message || 'Invalid credentials', 'error');
+        Swal.fire('Login Gagal', result.message || 'Username atau password tidak valid', 'error');
       }
     } catch (error) {
-      Swal.fire('Error', 'Login failed. Please try again.', 'error');
+      Swal.fire('Error Sistem', 'Tidak dapat terhubung ke server. Silakan coba lagi.', 'error');
     } finally {
       setLocalLoading(false);
     }
@@ -96,7 +107,7 @@ export default function Login() {
                   name="username"
                   className="form-control"
                   required
-                  placeholder="Username"
+                  placeholder="Masukkan username"
                   value={credentials.username}
                   onChange={handleInputChange}
                   disabled={localLoading}
@@ -130,7 +141,7 @@ export default function Login() {
                   name="password"
                   className="form-control"
                   required
-                  placeholder="Password"
+                  placeholder="Masukkan password"
                   value={credentials.password}
                   onChange={handleInputChange}
                   disabled={localLoading}
@@ -145,13 +156,14 @@ export default function Login() {
 
             <button
               type="submit"
-              className="btn w-100 py-3 fw-bold"
+              className="btn w-100 py-3 fw-bold shadow-sm"
               disabled={localLoading}
               style={{
                 backgroundColor: '#0B132B',
                 color: 'white',
                 borderRadius: '8px',
                 fontSize: '16px',
+                transition: 'all 0.3s'
               }}
             >
               {localLoading ? (
@@ -161,20 +173,24 @@ export default function Login() {
                     role="status"
                     aria-hidden="true"
                   />
-                  Logging in...
+                  Memproses Login...
                 </>
               ) : (
                 <>
                   <i className="bi bi-box-arrow-in-right me-2" />
-                  Login
+                  Masuk ke Akun
                 </>
               )}
             </button>
           </form>
 
+          {/* Menampilkan informasi kredensial yang benar sesuai database terbaru */}
           <div className="mt-4 pt-4 border-top text-center">
+            <p className="text-muted small mb-1">
+              Akun Mahasiswa: <code>admin_idzni</code> / <code>password</code>
+            </p>
             <p className="text-muted small">
-              Demo credentials: username <code>user</code> / password <code>password</code>
+              Akun Organisasi: <code>himatif_uin</code> / <code>password</code>
             </p>
           </div>
         </div>
