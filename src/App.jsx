@@ -6,13 +6,14 @@ import Profile from './pages/Profile';
 import Transactions from './pages/Transactions';
 import Payments from './pages/Payments';
 import Scholarships from './pages/Scholarships';
+import Transfer from './pages/Transfer';
 import Navigasi from './components/Navigasi';
 import Navbar from './components/Navbar';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap-icons/font/bootstrap-icons.css';
 
 const ProtectedRoute = ({ children }) => {
-    const token = localStorage.getItem('access_token');
+    const token = localStorage.getItem('auth_token');
     if (!token) {
         return <Navigate to="/login" replace />;
     }
@@ -34,14 +35,15 @@ export default function App() {
         <Router>
             <Routes>
                 <Route path="/login" element={<Login />} />
-                <Route path="/" element={<Navigate to="/login" replace />} />
+                <Route path="/" element={<Navigate to="/dashboard" replace />} />
 
                 <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
                 <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+                <Route path="/transfer" element={<ProtectedRoute><Transfer /></ProtectedRoute>} />
                 <Route path="/transactions" element={<ProtectedRoute><Transactions /></ProtectedRoute>} />
                 <Route path="/payments" element={<ProtectedRoute><Payments /></ProtectedRoute>} />
                 <Route path="/scholarships" element={<ProtectedRoute><Scholarships /></ProtectedRoute>} />
-                
+
                 <Route path="*" element={<Navigate to="/dashboard" replace />} />
             </Routes>
         </Router>

@@ -1,31 +1,47 @@
-// src/api.js
-import axios from 'axios';
-
-// FIX: baseURL sudah include /api agar endpoint seperti /master/entitas langsung bisa dipanggil
-const baseURL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000/api';
+import axios from "axios";
 
 const api = axios.create({
-    baseURL,
-    headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-    },
+  baseURL: import.meta.env.VITE_API_URL || "http://localhost:8000/api",
+  headers: {
+    "Content-Type": "application/json",
+    Accept: "application/json",
+  },
 });
 
-// FIX: Gunakan 'auth_token' sebagai key (konsisten dengan Login.jsx yang set 'auth_token')
-api.interceptors.request.use((config) => {
-    const token = localStorage.getItem('auth_token');
-    if (token) config.headers.Authorization = `Bearer ${token}`;
-    return config;
-}, (error) => Promise.reject(error));
+api.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem("auth_token");
 
-// Otomatis logout jika 401
-api.interceptors.response.use((response) => response, (error) => {
-    if (error.response?.status === 401) {
-        localStorage.removeItem('auth_token');
-        window.location.href = '/login';
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
     }
+
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
+
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const status = error.response?.status;
+
+    if (status === 401) {
+      localStorage.removeItem("auth_token");
+      localStorage.removeItem("user");
+      window.location.href = "/login";
+    } else if (status === 403) {
+      localStorage.removeItem("auth_token");
+      localStorage.removeItem("user");
+      window.location.href = "/login";
+    } else if (status === 429) {
+      console.error("Too many requests. Please try again later.");
+    } else if (status === 500) {
+      console.error("Server error. Please try again later.");
+    }
+
     return Promise.reject(error);
-});
+  }
+);
 
 export default api;
