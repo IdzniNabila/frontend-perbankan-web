@@ -13,7 +13,9 @@ import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap-icons/font/bootstrap-icons.css';
 
 const ProtectedRoute = ({ children }) => {
-    const token = localStorage.getItem('auth_token');
+    // PERBAIKAN: Ubah 'auth_token' menjadi 'token'
+    const token = localStorage.getItem('token'); 
+    
     if (!token) {
         return <Navigate to="/login" replace />;
     }

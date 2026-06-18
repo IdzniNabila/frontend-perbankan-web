@@ -2,7 +2,7 @@ import { useState } from 'react';
 import axios from 'axios';
 
 // Ganti URL ini dengan URL backend Laravel Anda (biasanya http://localhost:8000)
-const API_URL = 'http://localhost:8000/api'; 
+const API_URL = '/api'; 
 
 export function useAuth() {
     const [isAuthenticated, setIsAuthenticated] = useState(!!localStorage.getItem('token'));
